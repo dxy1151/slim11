@@ -1,0 +1,19 @@
+# winslim-toolkit -- SHA256 of images produced by these scripts
+#
+# IMPORTANT: no Windows image is distributed here. Microsoft's license does not
+# allow redistributing modified installation media, so this file carries only the
+# checksums. Reproduce the builds locally with ./test/build-*.sh from your own
+# legally obtained ISO, then compare your output against these values.
+#
+# Generated: 2026-12-08   Windows 11 build 26300.9457
+
+# ---- built variants (produced by test/build-slim-iso.sh / build-variant.sh) ----
+458f9713306cd1906ebd6d5588e222d09543c1dd7749e914dd1bab73aea44663  CN-HOME-TEGONG.iso
+6085817a48997aae254290e9048cd7cdba7c1b1f3a626607fb08faaf8556b3d1  CN-PRO-TEGONG.iso
+8bdf80caa1a150023cceb48b85e11c28f5a9034788db0694d3284056ee4c3626  EN-HOME.iso
+c72bfa212ce2c03719300ad83b91581382fea45810831174f114276569260b67  EN-PRO.iso
+
+# ---- source images used (provenance only; NOT distributed) ----
+95fe575e6e8069bd6a151f0aac784589c0d752794d20f51c4138f5796428934e  Windows11_ChinaOnly_professional_x64_zh-cn_26300_9457.iso
+2cae58b58bba4fbfabae98407dde812fe2059b90fce51eba2d43b92e82f1d822  Windows11_ChinaOnly_x64_zh-cn_26300_9457.iso
+bd4307df32bc8af33b39ccecb1174aeb345386630f89a2b86c7a4e36b55ea650  Windows11_Client_x64_en-us_26300_9457.iso

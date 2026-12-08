@@ -1,0 +1,24 @@
+# rootless toolchain (multi-GB, machine specific)
+tools/
+.deb-cache/
+
+# VM artifacts
+vm/*.qcow2
+vm/*.fd
+vm/*.sock
+vm/*.pid
+vm/tpm-*/
+vm/_shot.ppm
+vm/_shot.png
+vm/__pycache__/
+
+# extracted trees / built images
+iso-tree/
+out/
+*.wim
+*.swm
+*.iso
+
+# misc
+*.log
+.DS_Store

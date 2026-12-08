@@ -1,0 +1,173 @@
+#!/usr/bin/env bash
+# bootstrap.sh -- fetch the whole toolchain WITHOUT root.
+#
+# Why: slimming a Windows image needs wimlib / genisoimage / QEMU / OVMF / swtpm,
+# and on a locked-down box you often have no sudo. Everything here is fetched as
+# .deb files with `apt-get download` and unpacked with `dpkg-deb -x` into ./tools.
+# Nothing is installed system-wide; remove ./tools to uninstall.
+#
+# Usage:
+#   ./bootstrap.sh all        # everything (core + vm + ocr + installer)
+#   ./bootstrap.sh core       # wimlib, genisoimage, xorriso, 7zip, mtools, hivex
+#   ./bootstrap.sh vm         # QEMU + OVMF + swtpm (VM smoke tests)
+#   ./bootstrap.sh ocr        # tesseract (read text off VM screenshots)
+#   ./bootstrap.sh installer  # NSIS (build Windows installers on Linux)
+#   ./bootstrap.sh check      # report what is present / runnable
+#
+# Tested on Ubuntu 24.04+/26.04 (Debian packaging). Needs `apt-get download`
+# (any user can run it) and network access to your distro mirror.
+
+set -uo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PREFIX="${PREFIX:-$HERE/tools}"
+DL="$HERE/.deb-cache"
+
+# package groups ------------------------------------------------------------
+CORE_PKGS=(
+  wimtools              # wimlib-imagex: mount / apply / capture / split / info
+  genisoimage           # the only one in Debian that can emit UDF (-udf)
+  xorriso               # inspection + isoinfo replacement (no -udf here!)
+  p7zip-full            # 7z for payload zips and SFX building
+  7zip                  # newer name on some releases; harmless if missing
+  mtools                # build/seed FAT images without root
+  libhivex-bin          # hivexsh/hivexml: read+edit BCD and registry hives
+  python3-hivex         # python bindings for the same
+  python3-pil           # screenshots -> PNG
+  xxhash                # xxhsum: fast hashes for build comparison (xxh64 / xxh3)
+)
+
+VM_PKGS=(
+  qemu-system-x86
+  qemu-system-common
+  qemu-system-data
+  qemu-utils
+  ovmf-generic          # OVMF_CODE_4M.fd / _4M.secboot.fd / VARS
+  swtpm
+  swtpm-libs
+  libtpms0
+  vgabios               # vgabios-stdvga.bin (QEMU boot without it fails)
+  seabios               # bios.bin for the same reason
+)
+
+# runtime libs QEMU/swtpm need but that are not pulled in by dpkg-deb -x
+VM_LIB_PKGS=(
+  libpmem1 libfdt1 librdmacm1t64 libslirp0 libaio1t64 libndctl6 libdaxctl1
+)
+
+OCR_PKGS=(
+  tesseract-ocr tesseract-ocr-eng tesseract-ocr-chi-sim
+  libtesseract5 libleptonica6
+)
+
+INSTALLER_PKGS=(nsis nsis-common)
+
+# ---------------------------------------------------------------------------
+C_RESET=$'\033[0m'; C_OK=$'\033[32m'; C_WARN=$'\033[33m'; C_ERR=$'\033[31m'; C_DIM=$'\033[2m'
+log()  { printf '%s[bootstrap]%s %s\n' "$C_DIM" "$C_RESET" "$*"; }
+ok()   { printf '%s  ok%s   %s\n' "$C_OK" "$C_RESET" "$*"; }
+warn() { printf '%s  warn%s %s\n' "$C_WARN" "$C_RESET" "$*"; }
+die()  { printf '%s  FAIL%s %s\n' "$C_ERR" "$C_RESET" "$*" >&2; exit 1; }
+
+need_cmd() { command -v "$1" >/dev/null 2>&1; }
+
+fetch_group() {
+  local label="$1"; shift
+  local pkgs=("$@")
+  mkdir -p "$DL" "$PREFIX"
+  log "group: $label (${#pkgs[@]} packages)"
+  local failed=()
+  for pkg in "${pkgs[@]}"; do
+    ( cd "$DL" && apt-get download "$pkg" >/dev/null 2>&1 )
+    if compgen -G "$DL/${pkg}_*.deb" >/dev/null; then
+      for d in "$DL/${pkg}_"*.deb; do dpkg-deb -x "$d" "$PREFIX" 2>/dev/null || true; done
+      ok "$pkg"
+    else
+      warn "$pkg not available in this release (skipped)"
+      failed+=("$pkg")
+    fi
+  done
+  if ((${#failed[@]})); then
+    warn "skipped: ${failed[*]}"
+  fi
+}
+
+# Debian ships /usr/bin/7z as a wrapper that hardcodes /usr/lib/7zip/<bin>.
+# Unpacked into a prefix that path does not exist, so the wrapper dies with
+# "exec: /usr/lib/7zip/7z: not found". Create 7zz that calls the real binary.
+fix_7zip() {
+  local real="$PREFIX/usr/lib/7zip/7z"
+  [ -x "$real" ] || return 0
+  cat > "$PREFIX/usr/bin/7zz" <<EOF
+#!/bin/sh
+exec "$real" "\$@"
+EOF
+  chmod +x "$PREFIX/usr/bin/7zz"
+  ok "7zz wrapper -> $real"
+}
+
+# QEMU looks for BIOS/VGA ROMs in a couple of dirs; merge them so -L works.
+merge_roms() {
+  local share="$PREFIX/usr/share"
+  mkdir -p "$share/qemu"
+  for d in "$share/seabios" "$share/vgabios" "$share/ipxe" "$share/ovmf"; do
+    [ -d "$d" ] || continue
+    find "$d" -maxdepth 1 -name '*.bin' -exec cp -n {} "$share/qemu/" \; 2>/dev/null || true
+  done
+}
+
+verify() {
+  local rc=0
+  echo
+  echo "=== tool check (PREFIX=$PREFIX) ==="
+  # tell env.sh which prefix we populated (it defaults to ./tools)
+  # shellcheck disable=SC1091
+  if [ -f "$HERE/env.sh" ]; then
+    WINSLIM_PREFIX="$PREFIX" source "$HERE/env.sh" >/dev/null 2>&1
+  fi
+  local tools=(wimlib-imagex genisoimage isoinfo xorriso 7z 7zz mcopy hivexsh qemu-system-x86_64 qemu-img swtpm tesseract makensis)
+  for t in "${tools[@]}"; do
+    if command -v "$t" >/dev/null 2>&1; then
+      printf '  %syes%s %-22s %s\n' "$C_OK" "$C_RESET" "$t" "$(command -v "$t")"
+    else
+      printf '  %s no%s %-22s\n' "$C_WARN" "$C_RESET" "$t"
+      rc=1
+    fi
+  done
+  echo
+  echo "=== runtime smoke test ==="
+  command -v wimlib-imagex >/dev/null 2>&1 && wimlib-imagex --version 2>/dev/null | head -1
+  command -v genisoimage  >/dev/null 2>&1 && genisoimage --version 2>/dev/null | head -1
+  command -v qemu-system-x86_64 >/dev/null 2>&1 && qemu-system-x86_64 --version 2>/dev/null | head -1
+  command -v swtpm >/dev/null 2>&1 && swtpm --version 2>/dev/null | head -1
+  test -f "$PREFIX/usr/share/OVMF/OVMF_CODE_4M.ms.fd" \
+    && ok "OVMF firmware present" \
+    || warn "OVMF firmware missing (VM tests that need UEFI will fail)"
+  return $rc
+}
+
+main() {
+  local what="${1:-all}"
+  case "$what" in
+    core)      fetch_group core "${CORE_PKGS[@]}"; fix_7zip ;;
+    vm)        fetch_group vm "${VM_PKGS[@]}"; fetch_group "vm-libs" "${VM_LIB_PKGS[@]}"; merge_roms ;;
+    ocr)       fetch_group ocr "${OCR_PKGS[@]}" ;;
+    installer) fetch_group installer "${INSTALLER_PKGS[@]}" ;;
+    all)
+      fetch_group core "${CORE_PKGS[@]}"
+      fetch_group vm "${VM_PKGS[@]}"
+      fetch_group "vm-libs" "${VM_LIB_PKGS[@]}"
+      merge_roms
+      fix_7zip
+      fetch_group ocr "${OCR_PKGS[@]}"
+      fetch_group installer "${INSTALLER_PKGS[@]}"
+      ;;
+    check) verify; exit $? ;;
+    *) die "unknown target '$what' (try: all|core|vm|ocr|installer|check)" ;;
+  esac
+  verify || true
+  echo
+  log "done. next:  source ./env.sh   then use ./bin/*.sh"
+}
+
+main "$@"
