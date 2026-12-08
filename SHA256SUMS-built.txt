@@ -1,17 +1,19 @@
 # winslim-toolkit -- SHA256 of images produced by these scripts
 #
-# IMPORTANT: no Windows image is distributed here. Microsoft's license does not
+# IMPORTANT: no Windows image is distributed here. Microsoft's licence does not
 # allow redistributing modified installation media, so this file carries only the
 # checksums. Reproduce the builds locally with ./test/build-*.sh from your own
 # legally obtained ISO, then compare your output against these values.
 #
-# Generated: 2026-12-08   Windows 11 build 26300.9457
+# Generated: 2026-12-09   Windows 11 build 26300.9457
+# NOTE: every image stores install.wim split into install.swm parts -- see
+#       docs/PITFALLS.md, genisoimage cannot describe a file larger than 4 GiB.
 
-# ---- built variants (produced by test/build-slim-iso.sh / build-variant.sh) ----
-458f9713306cd1906ebd6d5588e222d09543c1dd7749e914dd1bab73aea44663  CN-HOME-TEGONG.iso
-6085817a48997aae254290e9048cd7cdba7c1b1f3a626607fb08faaf8556b3d1  CN-PRO-TEGONG.iso
-8bdf80caa1a150023cceb48b85e11c28f5a9034788db0694d3284056ee4c3626  EN-HOME.iso
-c72bfa212ce2c03719300ad83b91581382fea45810831174f114276569260b67  EN-PRO.iso
+# ---- built variants (test/build-slim-iso.sh + build-variant.sh) ----
+753de680084f41b124525dc5a20a8d0ea54138e0a247944bb57dde40586e4b57  CN-HOME-TEGONG.iso
+adeff2b011ba470200b5b7eedea0403176759e63a2154afaa93707b17c03d68b  CN-PRO-TEGONG.iso
+929781f858c242547a6cf4d73294ea9bf7ddc619f7bd37899a863e11cbb847fc  EN-HOME.iso
+8daaebac0d15dda274aa195eed8c69725f6d33e34b3c600494cb035288a2269d  EN-PRO.iso
 
 # ---- source images used (provenance only; NOT distributed) ----
 95fe575e6e8069bd6a151f0aac784589c0d752794d20f51c4138f5796428934e  Windows11_ChinaOnly_professional_x64_zh-cn_26300_9457.iso

@@ -1,5 +1,28 @@
 # winslim-toolkit
 
+> [!WARNING]
+> **These scripts are not Windows, and they are not tested the way Windows is tested.**
+>
+> * **No full validation.** The images produced here have not been through anything
+>   resembling Microsoft's release testing: no full regression suites, no hardware
+>   matrix (laptops, 2-in-1s, docking stations, vendor drivers, RAID, fingerprint
+>   readers, TPM variants), no soak or stress testing. Treat every output as a
+>   home-made build.
+> * **Derivative work, no affiliation.** Anything you produce with these scripts is
+>   a derivative of Microsoft's installation media. It is not produced, endorsed,
+>   supported by, or connected to Microsoft in any way. Windows remains Microsoft's
+>   property; this repository distributes no Windows code.
+> * **Prepare two USB sticks and a second computer.** If a build fails to boot or
+>   an install goes wrong, you need another machine (or a second USB drive holding a
+>   known-good Windows installer) to recover. Do not start without a recovery path.
+> * **You must know your BIOS / boot menu.** If you do not know how to enter the
+>   firmware setup and change the boot order, stop and ask a qualified person.
+>   Getting this wrong can leave the machine unbootable.
+> * **Report crashes and errors.** If a system built with these scripts crashes,
+>   blue-screens, fails to boot, or a component misbehaves, open an issue with the
+>   script version, source ISO checksum, output image checksum and the exact step.
+
+
 **Rootless toolchain + scripts to slim Windows 11 images and verify the result.**
 Everything runs on Linux: no sudo, no Windows ADK, no closed-source tooling.
 
@@ -21,10 +44,10 @@ output (see `docs/PITFALLS.md` for the two settings that make it deterministic).
 
 | Variant | Edition | Built size | vs source | SHA256 |
 |---|---|---|---|---|
-| `CN-HOME-TEGONG.iso` | 中文家庭特供 | 8,350,474,240 | −264,960,000 (−3.07%) | `458f9713306cd1906ebd6d5588e222d09543c1dd7749e914dd1bab73aea44663` |
-| `CN-PRO-TEGONG.iso` | 中文专业特供 | 8,645,349,376 | −179,828,736 (−2.04%) | `6085817a48997aae254290e9048cd7cdba7c1b1f3a626607fb08faaf8556b3d1` |
-| `EN-HOME.iso` | Windows 11 Home (en-US) | 8,177,444,864 | −869,885,952 (−9.62%) | `8bdf80caa1a150023cceb48b85e11c28f5a9034788db0694d3284056ee4c3626` |
-| `EN-PRO.iso` | Windows 11 Pro (en-US) | 8,329,558,016 | −717,772,800 (−7.93%) | `c72bfa212ce2c03719300ad83b91581382fea45810831174f114276569260b67` |
+| `CN-HOME-TEGONG.iso` | 中文家庭特供 | 8,350,480,384 | -264,953,856 (-3.08%) | `753de680084f41b124525dc5a20a8d0ea54138e0a247944bb57dde40586e4b57` |
+| `CN-PRO-TEGONG.iso` | 中文专业特供 | 8,645,355,520 | -179,822,592 (-2.04%) | `adeff2b011ba470200b5b7eedea0403176759e63a2154afaa93707b17c03d68b` |
+| `EN-HOME.iso` | Windows 11 Home (en-US) | 8,177,451,008 | -869,879,808 (-9.61%) | `929781f858c242547a6cf4d73294ea9bf7ddc619f7bd37899a863e11cbb847fc` |
+| `EN-PRO.iso` | Windows 11 Pro (en-US) | 8,329,564,160 | -717,766,656 (-7.93%) | `8daaebac0d15dda274aa195eed8c69725f6d33e34b3c600494cb035288a2269d` |
 
 Compare your own build:
 

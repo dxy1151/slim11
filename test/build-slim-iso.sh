@@ -33,6 +33,7 @@ REUSE=0
 GAMING=0
 SKIP_DELETE=0
 NO_OPTIMIZE=0
+ISO_ONLY=0
 while (($#)); do
   case "$1" in
     --outdir) OUTDIR="$2"; shift 2 ;;
@@ -42,6 +43,7 @@ while (($#)); do
     --gaming) GAMING=1; shift ;;
     --tree)  TREE_ARG="$2"; REUSE=1; shift 2 ;;
     --skip-delete) SKIP_DELETE=1; shift ;;
+    --iso-only) ISO_ONLY=1; SKIP_DELETE=1; NO_OPTIMIZE=1; shift ;;
     --no-optimize) NO_OPTIMIZE=1; shift ;;
     *) shift ;;
   esac
@@ -108,8 +110,10 @@ fi
 fi
 check_windows_iso_tree "$TREE"
 WIM="$TREE/sources/install.wim"
-if [ ! -f "$WIM" ]; then
-  die "install.wim not found (split .swm images need a different path; see docs/PITFALLS.md)"
+if [ "${ISO_ONLY:-0}" = "1" ]; then
+  log "   --iso-only: using the tree as-is, no WIM work"
+elif [ ! -f "$WIM" ]; then
+  die "install.wim not found (already split? use --iso-only)"
 fi
 log "   install.wim: $(human "$(stat -c%s "$WIM")")"
 
@@ -230,6 +234,41 @@ else
   log "   WIM: $(human "$wim_before") -> $(human "$wim_after") (saved $(human $((wim_before - wim_after))))"
 fi
 
+# ---------------------------------------------------------------- 4.5 split
+# genisoimage CANNOT describe a file > 4 GiB: with -udf -allow-limited-size it
+# writes the size truncated to 32 bits (verified: a 7,388,629,479-byte install.wim
+# came out recorded as 3,093,662,183 = size - 2^32). Windows Setup trusts that
+# field, reads a truncated WIM and hangs at the disk page with no input response.
+# The only reliable fix is Microsoft's own split-WIM format: install.swm parts.
+MAX_WIM_BYTES=$(( 3900 * 1024 * 1024 ))
+split_wim() {
+  local wim="$1"
+  local size
+  size=$(stat -c%s "$wim")
+  if [ "$size" -le "$MAX_WIM_BYTES" ]; then
+    log "   install.wim is $(human "$size") (< 3.9 GiB) -> no split needed"
+    return 0
+  fi
+  warn "install.wim is $(human "$size") which genisoimage cannot represent; splitting into .swm"
+  local base="${wim%.wim}"
+  rm -f "${base}"*.swm
+  wimlib-imagex split "$wim" "${base}.swm" 3800 2>&1 | tail -2
+  rm -f "$wim"
+  local total=0 f
+  for f in "${base}"*.swm; do
+    total=$(( total + $(stat -c%s "$f") ))
+    log "   part: $(basename "$f") $(human "$(stat -c%s "$f")")"
+  done
+  ok "split into $(ls "${base}"*.swm | wc -l) parts, $(human "$total") total"
+}
+
+if [ "${ISO_ONLY:-0}" = "1" ]; then
+  log "4.5/6 --iso-only: skipping WIM size check"
+else
+  log "4.5/6 checking WIM size against the 4 GiB ISO limit"
+  split_wim "$WIM"
+fi
+
 # ---------------------------------------------------------------- 5. iso
 log "5/6 rebuilding ISO"
 VOLID="$(isoinfo -d -i "$SRC" 2>/dev/null | sed -n 's/^Volume id: //p')"
@@ -237,7 +276,9 @@ VOLID="${VOLID:-WIN11_SLIM}"
 BIOS="boot/etfsboot.com"
 EFI="$( [ -f "$TREE/efi/microsoft/boot/efisys_noprompt.bin" ] && echo efi/microsoft/boot/efisys_noprompt.bin || echo efi/microsoft/boot/efisys.bin )"
 [ -f "$TREE/$EFI" ] || die "UEFI El Torito image missing"
-ARGS=(-udf -allow-limited-size -iso-level 3 -J -joliet-long
+# 不再需要 -allow-limited-size：拆分后所有成员都 < 4 GiB
+sed -i 's/ -allow-limited-size//' /dev/null 2>/dev/null || true
+ARGS=(-udf -iso-level 3 -J -joliet-long
       -V "$VOLID" -A "winslim-toolkit" -o "$OUT_ISO")
 [ -f "$TREE/$BIOS" ] && ARGS+=(-b "$BIOS" -no-emul-boot -boot-load-size 8 -boot-info-table)
 ARGS+=(-eltorito-alt-boot -e "$EFI" -no-emul-boot "$TREE")

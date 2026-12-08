@@ -24,6 +24,21 @@ genisoimage -udf -allow-limited-size -iso-level 3 -J -joliet-long \
   -o out.iso tree/
 ```
 
+**`-allow-limited-size` truncates file sizes to 32 bits -- do not use it.**
+We shipped four images that were recorded with a 7,388,629,479-byte `install.wim`
+shown as 3,093,662,183 bytes (= size - 2^32). `wimlib verify` passed, the ISO
+booted, Setup reached the disk page -- and then hung with no input response,
+because it was reading a truncated WIM. The size field in the ISO9660 descriptor
+is 32-bit; `-allow-limited-size` lets the write succeed but records garbage.
+**Fix: split the WIM** (`wimlib-imagex split install.wim install.swm 3800`) and
+ship `install.swm` + `install2.swm`, each under 4 GiB. Setup reads split WIMs
+natively. Always cross-check the recorded size against the real file:
+
+```
+xorriso -indev out.iso -find /sources -name 'install*.wim' -exec lsdl
+stat -c %s tree/sources/install.wim
+```
+
 **`genisoimage -udf` produces UDF 1.02 (`NSR02`).**
 Fine for optical media and for VMs. **Not fine for a USB stick**: Windows'
 removable-media UDF driver only accepts UDF 2.01+ (`NSR03`), so a dd'ed ISO

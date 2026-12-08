@@ -22,10 +22,10 @@ Home and Pro variants were split out with `wimlib-imagex export <index>` first.
 
 | # | variant | source | ISO size | Δ vs source | SHA256 | xxh64 | xxh3-128 |
 |---|---|---|---|---|---|---|---|
-| 1 | CN-PRO-TEGONG | #1 | 8,645,349,376 | −179,828,736 (−2.04%) | `6085817a48997aae254290e9048cd7cdba7c1b1f3a626607fb08faaf8556b3d1` | `2e1ba1d2` | `ca920a9e486e3a04` |
-| 2 | CN-HOME-TEGONG | #2 | 8,350,474,240 | −264,960,000 (−3.07%) | `458f9713306cd1906ebd6d5588e222d09543c1dd7749e914dd1bab73aea44663` | `02664f8e` | `bd2f8f655370b159` |
-| 3 | EN-HOME | #3 (index 1) | 8,177,444,864 | −869,886,   −9.62% | `8bdf80caa1a150023cceb48b85e11c28f5a9034788db0694d3284056ee4c3626` | `db7aa02b` | `9da0b8bb249447ed` |
-| 4 | EN-PRO | #3 (index 6) | 8,329,558,016 | −717,772,800 (−7.93%) | `c72bfa212ce2c03719300ad83b91581382fea45810831174f114276569260b67` | `5636a8bd` | `94372376c12f3dd6` |
+| 1 | CN-PRO-TEGONG | #1 | 8,645,355,520 |-179,822,592 (-2.04%) | `adeff2b011ba470200b5b7eedea0403176759e63a2154afaa93707b17c03d68b` | `2e1ba1d2` | `ca920a9e486e3a04` |
+| 2 | CN-HOME-TEGONG | #2 | 8,350,480,384 |-264,953,856 (-3.08%) | `753de680084f41b124525dc5a20a8d0ea54138e0a247944bb57dde40586e4b57` | `02664f8e` | `bd2f8f655370b159` |
+| 3 | EN-HOME | #3 (index 1) | 8,177,451,008 |-869,879,808 (-9.61%) | `929781f858c242547a6cf4d73294ea9bf7ddc619f7bd37899a863e11cbb847fc` | `db7aa02b` | `9da0b8bb249447ed` |
+| 4 | EN-PRO | #3 (index 6) | 8,329,564,160 |-717,766,656 (-7.93%) | `8daaebac0d15dda274aa195eed8c69725f6d33e34b3c600494cb035288a2269d` | `5636a8bd` | `94372376c12f3dd6` |
 
 Exact deltas: EN-HOME −869,886,   (9,047,330,816 − 8,177,444,864 = 869,885,952);
 EN-PRO −717,772,800.

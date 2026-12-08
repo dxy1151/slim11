@@ -74,7 +74,7 @@ if [ "$USE_TPM" = "1" ]; then
   mkdir -p "$TPMDIR"; rm -f "$SOCK"
   swtpm socket --tpm2 --tpmstate dir="$TPMDIR" \
     --ctrl type=unixio,path="$SOCK" \
-    --log file="$WORKDIR/swtpm-$NAME.log" --daemon --pid file "$WORKDIR/swtpm-$NAME.pid"
+    --log "file=$WORKDIR/swtpm-$NAME.log" --daemon --pid "file=$WORKDIR/swtpm-$NAME.pid"
   sleep 1
   TPM_ARGS=(-chardev socket,id=chrtpm,path="$SOCK"
             -tpmdev emulator,id=tpm0,chardev=chrtpm

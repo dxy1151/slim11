@@ -38,7 +38,7 @@ source "$ROOT/lib/common.sh"
 
 ISO_A=""; ISO_B=""; CPUS=4; MEM=6144; DISKSIZE="64G"
 WORKDIR="/mnt/data4t/winslim-vm"; VNC_BASE=5901; USE_TPM=1
-GPU_A=""; GPU_B=""
+GPU_A=""; GPU_B=""; AGENT_A=""; AGENT_B=""
 
 while (($#)); do
   case "$1" in
@@ -51,6 +51,8 @@ while (($#)); do
     --vnc-base) VNC_BASE="$2"; shift 2 ;;
     --tpm) USE_TPM="$2"; shift 2 ;;
     --gpu-a) GPU_A="$2"; shift 2 ;;
+    --agent-a) AGENT_A="$2"; shift 2 ;;
+    --agent-b) AGENT_B="$2"; shift 2 ;;
     --gpu-b) GPU_B="$2"; shift 2 ;;
     *) shift ;;
   esac
@@ -98,8 +100,8 @@ OVMF_VARS_SRC="${WINSLIM_OVMF:-$ROOT/tools/usr/share/OVMF}/OVMF_VARS_4M.ms.fd"
 [ -f "$OVMF_CODE" ] || die "OVMF not found at $OVMF_CODE (run ./bootstrap.sh vm)"
 [ -f "$OVMF_VARS_SRC" ] || die "OVMF vars not found at $OVMF_VARS_SRC"
 
-start_one() {  # name iso cpulist vncport gpu
-  local name="$1" iso="$2" cpus="$3" vnc="$4" gpu="$5"
+start_one() {  # name iso cpulist vncport gpu agent
+  local name="$1" iso="$2" cpus="$3" vnc="$4" gpu="$5" agent="${6:-}"
   local qcow="$WORKDIR/disk-$name.qcow2"
   local vars="$WORKDIR/vars-$name.fd"
   local qmp="$WORKDIR/qmp-$name.sock"
@@ -122,6 +124,12 @@ start_one() {  # name iso cpulist vncport gpu
   fi
 
   rm -f "$qmp"
+  local agent_args=()
+  if [ -n "$agent" ]; then
+    agent_args=(-drive file="$agent",media=cdrom,if=none,id=cd1,readonly=on
+                -device ide-cd,bus=ide.3,drive=cd1)
+  fi
+
   local gpu_args=()
   if [ -n "$gpu" ]; then
     gpu_args=(-device vfio-pci,host="$gpu",multifunction=on)
@@ -142,6 +150,7 @@ start_one() {  # name iso cpulist vncport gpu
     -device ide-hd,bus=ide.0,drive=d0 \
     -drive file="$iso",media=cdrom,if=none,id=cd0,readonly=on \
     -device ide-cd,bus=ide.2,drive=cd0 \
+    "${agent_args[@]}" \
     -netdev user,id=n0 -device e1000e,netdev=n0,romfile= \
     "${gpu_args[@]}" \
     -display "vnc=127.0.0.1:$vnc" \
@@ -150,11 +159,30 @@ start_one() {  # name iso cpulist vncport gpu
     -L "${QEMU_ROMDIR:-$ROOT/tools/usr/share/qemu}" \
     > "$logf" 2>&1 < /dev/null &
   echo $! > "$WORKDIR/qemu-$name.pid"
+
+  # "Press any key to boot from CD or DVD..." times out after ~5 s and then the
+  # firmware falls through to "No bootable option". Hammer a key for 20 s.
+  (
+    for _ in $(seq 1 20); do
+      sleep 1
+      [ -S "$qmp" ] || continue
+      python3 - "$qmp" <<'PYQMP' 2>/dev/null || true
+import json, socket, sys
+try:
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM); s.settimeout(3); s.connect(sys.argv[1])
+    f = s.makefile('rwb'); f.readline()
+    f.write(b'{"execute":"qmp_capabilities"}\n'); f.flush(); f.readline()
+    f.write(b'{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"spc"}]}}\n'); f.flush()
+except Exception:
+    pass
+PYQMP
+    done
+  ) >/dev/null 2>&1 &
 }
 
-start_one A "$ISO_A" "$A_CPUS" "$VNC_BASE" "$GPU_A"
+start_one A "$ISO_A" "$A_CPUS" "$VNC_BASE" "$GPU_A" "$AGENT_A"
 sleep 2
-start_one B "$ISO_B" "$B_CPUS" "$((VNC_BASE+1))" "$GPU_B"
+start_one B "$ISO_B" "$B_CPUS" "$((VNC_BASE+1))" "$GPU_B" "$AGENT_B"
 
 sleep 3
 echo
