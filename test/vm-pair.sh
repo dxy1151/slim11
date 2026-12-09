@@ -36,6 +36,7 @@ elif [ -n "${WINSLIM_PREFIX:-}" ]; then
 fi
 source "$ROOT/lib/common.sh"
 
+gpl_init "$@"   # --show w|c，裸跑时打印 GNU 风格提示
 ISO_A=""; ISO_B=""; CPUS=4; MEM=6144; DISKSIZE="64G"
 WORKDIR="/mnt/data4t/winslim-vm"; VNC_BASE=5901; USE_TPM=1
 GPU_A=""; GPU_B=""; AGENT_A=""; AGENT_B=""; OFFLINE="${WINSLIM_OFFLINE:-0}"; MDISK_A="${WINSLIM_MDISK_A:-}"; MDISK_B="${WINSLIM_MDISK_B:-}"

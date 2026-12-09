@@ -13,6 +13,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 source "$ROOT/lib/common.sh"
 
+gpl_init "$@"   # --show w|c，裸跑时打印 GNU 风格提示
 OUT="$ROOT/out/HASHES.md"
 FILES=()
 while (($#)); do

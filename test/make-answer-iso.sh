@@ -15,6 +15,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 source "$ROOT/lib/common.sh"
 
+gpl_init "$@"   # --show w|c，裸跑时打印 GNU 风格提示
 TPL="$HERE/answerfile/autounattend.xml"
 OUT=""; NAME="WS-SLIM"; LABEL="SLIM"; INDEX=1; EXTRAS=()
 while (($#)); do

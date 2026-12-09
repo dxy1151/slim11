@@ -63,6 +63,27 @@ OCR_PKGS=(
 INSTALLER_PKGS=(nsis nsis-common)
 
 # ---------------------------------------------------------------------------
+# ---- GNU-style notice -----------------------------------------------------
+WINSLIM_YEAR="${WINSLIM_YEAR:-2026}"
+WINSLIM_AUTHOR="${WINSLIM_AUTHOR:-don0ox1}"
+gpl_banner() {
+  cat <<BANNER
+bootstrap.sh (winslim-toolkit)  版权所有 (C) ${WINSLIM_YEAR} ${WINSLIM_AUTHOR}
+本程序不提供任何担保；详情请输入 "--show w"。
+这是自由软件，欢迎您重新分发。
+在特定条件下；输入 "--show c" 查看详情。
+BANNER
+}
+gpl_show() {
+  local lic="$HERE/LICENSE" from to label
+  if [ "$1" = "w" ]; then label="免责声明 (GPLv3 §15)"; from='15. Disclaimer of Warranty.'; to='16. Limitation of Liability.'
+  elif [ "$1" = "c" ]; then label="分发条件 (GPLv3 §2–§6)"; from='2. Basic Permissions.'; to='7. Additional Terms.'
+  else echo "用法: --show w|c"; exit 1; fi
+  [ -f "$lic" ] || { echo "LICENSE not found"; exit 1; }
+  printf '\n==== %s ====\n' "$label"
+  awk -v a="$from" -v b="$to" 'index($0,a)>0{on=1} on&&index($0,b)>0{exit} on{print}' "$lic"
+}
+
 C_RESET=$'\033[0m'; C_OK=$'\033[32m'; C_WARN=$'\033[33m'; C_ERR=$'\033[31m'; C_DIM=$'\033[2m'
 log()  { printf '%s[bootstrap]%s %s\n' "$C_DIM" "$C_RESET" "$*"; }
 ok()   { printf '%s  ok%s   %s\n' "$C_OK" "$C_RESET" "$*"; }
@@ -147,6 +168,13 @@ verify() {
 }
 
 main() {
+  if [ "${1:-}" = "--show" ]; then gpl_show "${2:-}"; exit 0; fi
+  if [ "$#" -eq 0 ]; then
+    gpl_banner
+    echo
+    sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'
+    exit 0
+  fi
   local what="${1:-all}"
   case "$what" in
     core)      fetch_group core "${CORE_PKGS[@]}"; fix_7zip ;;

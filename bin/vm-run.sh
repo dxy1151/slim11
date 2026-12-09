@@ -23,6 +23,7 @@
 #
 set -euo pipefail
 source "$(dirname "$0")/../lib/common.sh"
+gpl_init "$@"   # --show w|c，裸跑时打印 GNU 风格提示
 require_cmd qemu-system-x86_64 qemu-img swtpm
 
 ISO=""; DISK=""; DISKSIZE="64G"; MEM=8192; CPUS=4; SECURE=1

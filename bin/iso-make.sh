@@ -17,6 +17,7 @@
 #
 set -euo pipefail
 source "$(dirname "$0")/../lib/common.sh"
+gpl_init "$@"   # --show w|c，裸跑时打印 GNU 风格提示
 require_cmd genisoimage
 
 TREE="${1:-}"; OUT="${2:-}"; shift 2 || true

@@ -91,3 +91,50 @@ detect_boot_images() {
   done
   printf 'BIOS=%s\nEFI=%s\n' "$bios" "$efi"
 }
+
+# ---------------------------------------------------------------- GNU-style notice
+# Short startup notice + `--show w` / `--show c` sections, per the GNU convention.
+WINSLIM_YEAR="${WINSLIM_YEAR:-2026}"
+WINSLIM_AUTHOR="${WINSLIM_AUTHOR:-don0ox1}"
+
+gpl_banner() {
+  cat <<BANNER
+winslim-toolkit  版权所有 (C) ${WINSLIM_YEAR} ${WINSLIM_AUTHOR}
+本程序不提供任何担保；详情请输入 "--show w"。
+这是自由软件，欢迎您重新分发。
+在特定条件下；输入 "--show c" 查看详情。
+BANNER
+}
+
+# 从 LICENSE 中截取 GPLv3 的某一节（w=免责声明 §15，c=分发条件 §2-§6）
+gpl_section() {
+  local lic="${WINSLIM_ROOT:-.}/LICENSE"
+  local from to label
+  if [ "$1" = "w" ]; then label="免责声明 (GPLv3 §15)"; from='15. Disclaimer of Warranty.'; to='16. Limitation of Liability.'
+  elif [ "$1" = "c" ]; then label="分发条件 (GPLv3 §2–§6)"; from='2. Basic Permissions.'; to='7. Additional Terms.'
+  else return 1; fi
+  if [ -f "$lic" ]; then
+    printf '\n==== %s ====\n' "$label"
+    awk -v a="$from" -v b="$to" '
+      index($0, a) > 0 { on = 1 }
+      on && index($0, b) > 0 { exit }
+      on { print }
+    ' "$lic"
+  else
+    printf 'LICENSE not found; see https://www.gnu.org/licenses/gpl-3.0.txt\n'
+  fi
+}
+
+# 在脚本入口调用：gpl_init "$@"
+#   --show w | --show c  -> 打印对应 GPL 章节后退出
+#   无参数（交互式/裸跑）-> 打印简短提示，然后继续走脚本自己的用法提示
+gpl_init() {
+  if [ "${1:-}" = "--show" ]; then
+    gpl_section "${2:-}" || die "用法: --show w|c"
+    exit 0
+  fi
+  if [ "$#" -eq 0 ]; then
+    gpl_banner
+    echo
+  fi
+}

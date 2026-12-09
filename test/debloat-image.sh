@@ -18,6 +18,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 source "$ROOT/lib/common.sh"
+gpl_init "$@"   # --show w|c，裸跑时打印 GNU 风格提示
 require_cmd wimlib-imagex
 python3 -c "import hivex" 2>/dev/null || die "python3-hivex missing (./bootstrap.sh core)"
 
