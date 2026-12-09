@@ -59,7 +59,7 @@ files from image creation. Small, zero risk.
 | Item | Nominal | Why not |
 |---|---|---|
 | `Windows\WinSxS` | 11.04 GiB | Component store. Deleting entries breaks servicing and often the shell. Use `DISM /StartComponentCleanup /ResetBase` if you want space, and accept slower future updates. |
-| Edge browser | 1.03 GiB | Shares `msedge.dll` with WebView2. Most apps and the shell host WebView2; removing the runtime breaks them. |
+| Edge browser | 1.03 GiB | Shares `msedge.dll` with WebView2 through hard links. **No anti-cheat depends on Edge** — the reason to keep it is WebView2: many launchers, Store pages and help pages host it. Remove Edge only with a plan for those shared files. |
 | `Windows\SystemApps` | 0.92 GiB | StartMenu / Shell / CBS hosts. Removing these is a one-way trip to an unusable desktop. |
 | `Windows\System32\DriverStore` | 0.46 GiB | Devices may fail to enumerate. |
 | Defender platform + signatures | 0.38 GiB | Security Center health checks and some anti-cheat probes read this. |

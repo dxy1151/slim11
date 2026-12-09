@@ -28,6 +28,13 @@ classic symptom). Run `chkdsk S: /f` **before** re-running `bcdboot`.
 
 ## 2. Kernel anti-cheat / virtualization-based security
 
+> **What anti-cheat does NOT depend on:** browsers, the Store, Xbox Appx
+> packages, or Edge. Kernel anti-cheat does not load a browser engine. Edge is kept
+> in this project for a different reason -- it shares `msedge.dll` with the WebView2
+> runtime through hard links, and many apps (game launchers, Store pages, help
+> pages) host WebView2. Deleting Edge without handling those links breaks WebView2.
+> That is a risk/benefit call, not an anti-cheat requirement.
+
 Games with kernel anti-cheat (Vanguard, EasyAntiCheat, BattlEye, ACE) depend on
 these being intact and *enabled*:
 
