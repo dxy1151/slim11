@@ -34,6 +34,7 @@ GAMING=0
 SKIP_DELETE=0
 NO_OPTIMIZE=0
 ISO_ONLY=0
+NO_HASH=0
 while (($#)); do
   case "$1" in
     --outdir) OUTDIR="$2"; shift 2 ;;
@@ -43,6 +44,7 @@ while (($#)); do
     --gaming) GAMING=1; shift ;;
     --tree)  TREE_ARG="$2"; REUSE=1; shift 2 ;;
     --skip-delete) SKIP_DELETE=1; shift ;;
+    --no-hash) NO_HASH=1; shift ;;
     --iso-only) ISO_ONLY=1; SKIP_DELETE=1; NO_OPTIMIZE=1; shift ;;
     --no-optimize) NO_OPTIMIZE=1; shift ;;
     *) shift ;;
@@ -286,6 +288,11 @@ rm -f "$OUT_ISO"
 genisoimage "${ARGS[@]}" 2>&1 | tail -3
 
 # ---------------------------------------------------------------- 6. hash
+if [ "${NO_HASH:-0}" = "1" ]; then
+  log "6/6 --no-hash: skipping checksum (do it at release time)"
+  ok "slim ISO: $OUT_ISO ($(human "$(stat -c%s "$OUT_ISO")"))"
+  exit 0
+fi
 log "6/6 hashing (xxHash)"
 read -r s64 s3 <<<"$(hash_of "$SRC")"
 read -r o64 o3 <<<"$(hash_of "$OUT_ISO")"
