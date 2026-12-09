@@ -24,6 +24,18 @@ genisoimage -udf -allow-limited-size -iso-level 3 -J -joliet-long \
   -o out.iso tree/
 ```
 
+**Never wipe a disk by DiskID in an answer file.**
+A `<DiskConfiguration>` block with `<WillWipeDisk>true</WillWipeDisk>` on
+`DiskID 0` is both fragile and dangerous: on a machine with several disks you can
+wipe the wrong one, and in our test VMs Setup failed with
+`CSetupPlatform::PerformDiskProvisioning: Failed to perform disk provisioning
+(0x80004005)`, fell back to the interactive partition page, and then OOBE died
+with *"Windows could not complete the installation"* on both the slim and the
+official ISO. Use
+`<InstallToAvailablePartition>true</InstallToAvailablePartition>` instead and let
+Setup create the EFI/MSR/Primary layout. Keep data / measurement disks detached
+during install, or make sure their free space is too small for Windows to pick.
+
 **`-allow-limited-size` truncates file sizes to 32 bits -- do not use it.**
 We shipped four images that were recorded with a 7,388,629,479-byte `install.wim`
 shown as 3,093,662,183 bytes (= size - 2^32). `wimlib verify` passed, the ISO
