@@ -1,21 +1,33 @@
-# winslim-toolkit -- SHA256 of images produced by these scripts
+# SHA256 -- reference builds produced by this toolkit.
 #
-# IMPORTANT: no Windows image is distributed here. Microsoft's licence does not
-# allow redistributing modified installation media, so this file carries only the
-# checksums. Reproduce the builds locally with ./test/build-*.sh from your own
-# legally obtained ISO, then compare your output against these values.
+# No Windows images are distributed by this repository: Microsoft's licence does not
+# allow redistributing modified installation media, so this file carries only checksums.
+# Reproduce a build locally from your own legally obtained ISO and compare.
 #
-# Generated: 2026-12-09   Windows 11 build 26300.9457
-# NOTE: every image stores install.wim split into install.swm parts -- see
-#       docs/PITFALLS.md, genisoimage cannot describe a file larger than 4 GiB.
+# Generated: 2026-12-09 18:53 UTC
 
-# ---- built variants (test/build-slim-iso.sh + build-variant.sh) ----
-753de680084f41b124525dc5a20a8d0ea54138e0a247944bb57dde40586e4b57  CN-HOME-TEGONG.iso
-adeff2b011ba470200b5b7eedea0403176759e63a2154afaa93707b17c03d68b  CN-PRO-TEGONG.iso
-929781f858c242547a6cf4d73294ea9bf7ddc619f7bd37899a863e11cbb847fc  EN-HOME.iso
-8daaebac0d15dda274aa195eed8c69725f6d33e34b3c600494cb035288a2269d  EN-PRO.iso
+# ---- builds ----
+4d4306089583e2aabc9f441c62715f9285ca5ba271a54590865134ad045ef256  CN-HOME-DEBLOAT.iso  # 7470835712 bytes
+753de680084f41b124525dc5a20a8d0ea54138e0a247944bb57dde40586e4b57  CN-HOME-TEGONG.iso  # 8350480384 bytes
+42e0c7cbb258969006c7b9246f44ffd20b74bfda585cbc779a4ca031b53cf9f7  CN-PRO-DEBLOAT.iso  # 7626037248 bytes
+adeff2b011ba470200b5b7eedea0403176759e63a2154afaa93707b17c03d68b  CN-PRO-TEGONG.iso  # 8645355520 bytes
+e418029ad2bca1f4aa119bfa303548c5d6befd2a16221f4588214aebe1cf3681  EN-HOME-DEBLOAT.iso  # 8883888128 bytes
+929781f858c242547a6cf4d73294ea9bf7ddc619f7bd37899a863e11cbb847fc  EN-HOME.iso  # 8177451008 bytes
+89d3550b35fbf09655a5fb5f2534ca8007e480cb20c54ed319f751fa8509d1e4  EN-PRO-DEBLOAT.iso  # 7372830720 bytes
+8daaebac0d15dda274aa195eed8c69725f6d33e34b3c600494cb035288a2269d  EN-PRO.iso  # 8329564160 bytes
+97432cd66a68d0ed3efb4ab3a20e5101ff403c8ce79adad6cc2d843adb4afcff  enpro/install2.swm  # 2713734673 bytes
+38361e1153a7ac1188a474ea0cc3f34e8151ffc7b5c1e2fa7926f04bee8e0d71  enpro/install.swm  # 3768697896 bytes
 
 # ---- source images used (provenance only; NOT distributed) ----
 95fe575e6e8069bd6a151f0aac784589c0d752794d20f51c4138f5796428934e  Windows11_ChinaOnly_professional_x64_zh-cn_26300_9457.iso
 2cae58b58bba4fbfabae98407dde812fe2059b90fce51eba2d43b92e82f1d822  Windows11_ChinaOnly_x64_zh-cn_26300_9457.iso
 bd4307df32bc8af33b39ccecb1174aeb345386630f89a2b86c7a4e36b55ea650  Windows11_Client_x64_en-us_26300_9457.iso
+
+# Notes:
+#  * *-TEGONG builds remove Appx payloads ONLY; Windows re-provisions them on first logon.
+#  * *-DEBLOAT builds also remove the AppxAllUserStore provisioning records, the Edge
+#    browser (WebView2 kept), WinRE, 4K wallpapers, Help and OneDrive setup.
+#  * enpro/ is the split Windows 11 Pro image deployed and booted end-to-end (see
+#    docs/INSTALL.md, Method 1).
+#  * Experimental builds (CN-HOME-V3/V4/V5.iso) are kept on the build machine but are
+#    intentionally not listed here: they were ISO-pipeline attempts that did not install.

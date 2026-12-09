@@ -43,7 +43,7 @@ APPX_PATTERNS=(
   'BingWeather' 'BingNews' 'BingSearch' 'YourPhone' 'CrossDevice'
   'Todos' 'StickyNotes' 'PowerAutomate' 'DevHome' 'OutlookForWindows' 'QuickAssist'
   'Alarms' 'SoundRecorder' 'People' 'SkypeApp' 'Copilot' 'WebExperience'
-  'Microsoft.MicrosoftFamily' 'Microsoft.Paint' 'Microsoft.WindowsCamera'
+  'MicrosoftFamily' 'Microsoft.Paint' 'Microsoft.WindowsCamera'
 )
 
 WORK="$TREE/../debloat-work"

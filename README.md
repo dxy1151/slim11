@@ -12,9 +12,18 @@
 >   a derivative of Microsoft's installation media. It is not produced, endorsed,
 >   supported by, or connected to Microsoft in any way. Windows remains Microsoft's
 >   property; this repository distributes no Windows code.
-> * **Prepare two USB sticks and a second computer.** If a build fails to boot or
->   an install goes wrong, you need another machine (or a second USB drive holding a
->   known-good Windows installer) to recover. Do not start without a recovery path.
+> * **Two computers: one to install, one to repair.** First logon can fail even when
+>   the install itself succeeded: Windows 11 OOBE insists on an online update check
+>   that loops forever on some machines ("The computer restarted unexpectedly" /
+>   "Why did my PC restart?"). With a second computer you can mount the target disk
+>   and fix it offline by editing the registry and disabling the OOBE launchers —
+>   see [`docs/INSTALL.md`](docs/INSTALL.md#when-first-logon-loops).
+> * **A second USB stick with a known-good Windows installer.** If the machine will
+>   not boot at all, that stick is the way back. Do not start without a recovery path.
+> * **Unplug disks you do not need, and back up important data first.** One wrong
+>   `select disk` in `diskpart`, one wrong `DISM /ApplyDir`, or one wrong boot entry
+>   can destroy a disk. Disconnect unrelated drives and take a backup before you
+>   start.
 > * **You must know your BIOS / boot menu.** If you do not know how to enter the
 >   firmware setup and change the boot order, stop and ask a qualified person.
 >   Getting this wrong can leave the machine unbootable.
@@ -34,7 +43,34 @@ win11.iso ──► iso-extract ──► wim edit (delete payload) ──► op
 
 ---
 
+## Recommended install methods
+
+Full step-by-step detail is in [`docs/INSTALL.md`](docs/INSTALL.md). In short:
+
+1. **VM with the real disk attached (recommended for a fresh machine).** Boot a
+   Windows 11 ISO in QEMU/WinPE, pass the target disk through as a raw block device
+   (`-drive file=/dev/nvme0n1,format=raw`), then `diskpart` → `DISM /Apply-Image` →
+   `bcdboot`. You get the native WinPE tools (`diskpart`, `dism`, `bcdboot`) without
+   touching a USB stick, and the whole thing is testable before you commit.
+2. **USB media (FAT32, split WIM).** Build a folder tree whose `sources/` holds
+   `install.swm` + `install2.swm` (each under 4 GiB so FAT32 accepts them) and copy
+   it to a stick. Windows Setup reads split WIMs natively.
+3. **Plain ISO.** Only if you rebuild it yourself and verify the result boots; the
+   ISO path is the one that gave us the most trouble — see
+   [`docs/PITFALLS.md`](docs/PITFALLS.md).
+
+Whatever you pick: **first logon may need the offline registry fix**
+([`docs/INSTALL.md`](docs/INSTALL.md#when-first-logon-loops)), so have a second
+computer ready.
+
+---
+
 ## Reference builds: checksums only (no images distributed)
+
+> **End-to-end verified.** The EN-Pro slim image (`install.swm` + `install2.swm`) was
+> deployed with `DISM` onto a real NVMe partition, boot files written with `bcdboot`,
+> and the machine reached a working desktop after the offline OOBE fix. Exact
+> commands: [`docs/INSTALL.md`](docs/INSTALL.md).
 
 This repository ships **the toolchain and the checksums**, not Windows images.
 Microsoft's licence does not allow redistributing modified installation media, so
@@ -160,3 +196,18 @@ Third-party tools keep their own licenses ([`docs/TOOLS.md`](docs/TOOLS.md)).
 No Windows code is licensed or distributed here.
 
 Chinese README: [`README.zh-CN.md`](README.zh-CN.md).
+
+---
+
+## Sponsorship
+
+If this toolchain saved you time, you can buy the author a coffee. Anything helps
+keep the test hardware and blank USB sticks coming.
+
+| Alipay | WeChat Pay |
+|---|---|
+| ![Alipay](docs/sponsor/alipay.jpg) | ![WeChat Pay](docs/sponsor/wechat.jpg) |
+
+Sponsorship is a thank-you, not a licence: it does not buy support, priority, or any
+rights beyond the [GPLv3](LICENSE), and it does not change the warning at the top of
+this file — you still need a recovery path.
