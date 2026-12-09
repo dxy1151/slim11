@@ -1,3 +1,5 @@
+> 中文：[TOOLS.zh-CN.md](TOOLS.zh-CN.md) | English: this file
+
 # Tool inventory
 
 Everything is fetched **without root** by `bootstrap.sh` into `./tools` using

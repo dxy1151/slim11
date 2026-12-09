@@ -1,3 +1,5 @@
+> 中文：[COMPONENTS.zh-CN.md](COMPONENTS.zh-CN.md) | English: this file
+
 # Components: what is worth removing, and what is a trap
 
 Numbers below are from a **Windows 11 Pro China-Only, build 26300.9457, zh-CN**

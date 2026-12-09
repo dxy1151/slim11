@@ -1,3 +1,5 @@
+> 中文：[INSTALL.zh-CN.md](INSTALL.zh-CN.md) | English: this file
+
 # Installing a build
 
 Three supported ways to get a built image onto a machine, plus the offline fix for

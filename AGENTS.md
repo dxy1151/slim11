@@ -1,3 +1,5 @@
+> 中文：[AGENTS.zh-CN.md](AGENTS.zh-CN.md) | English: this file
+
 # AGENTS.md — notes for AI agents working on this repository
 
 Read this before changing anything. It records what this project is, the rules that

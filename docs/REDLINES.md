@@ -1,3 +1,5 @@
+> 中文：[REDLINES.zh-CN.md](REDLINES.zh-CN.md) | English: this file
+
 # Red lines: what this toolkit must never touch
 
 These are not style preferences. Breaking any of them produces an image that

@@ -156,6 +156,9 @@ source ./env.sh
 
 ## 文档
 
+> English: [README.md](README.md)、[AGENTS.md](AGENTS.md)、[docs/INSTALL.md](docs/INSTALL.md)、[docs/COMPONENTS.md](docs/COMPONENTS.md)、[docs/PITFALLS.md](docs/PITFALLS.md)、[docs/REDLINES.md](docs/REDLINES.md)、[docs/TOOLS.md](docs/TOOLS.md)。
+
+
 * [`docs/COMPONENTS.md`](docs/COMPONENTS.md) — 什么能删、什么是坑、真实数字
 * [`docs/REDLINES.md`](docs/REDLINES.md) — 绝对不能动的清单（Secure Boot / VBS / HVCI / Defender / WinSxS）
 * [`docs/PITFALLS.md`](docs/PITFALLS.md) — 我们踩过的每个坑和修法

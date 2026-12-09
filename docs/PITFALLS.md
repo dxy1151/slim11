@@ -1,3 +1,5 @@
+> 中文：[PITFALLS.zh-CN.md](PITFALLS.zh-CN.md) | English: this file
+
 # Pitfalls we actually hit (and how to avoid them)
 
 Everything below cost real hours. They are listed in the order you are likely to

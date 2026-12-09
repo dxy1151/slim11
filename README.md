@@ -173,6 +173,9 @@ source ./env.sh
 
 ## Docs
 
+> 中文文档：[README.zh-CN.md](README.zh-CN.md)、[AGENTS.zh-CN.md](AGENTS.zh-CN.md)、[docs/INSTALL.zh-CN.md](docs/INSTALL.zh-CN.md)、[docs/COMPONENTS.zh-CN.md](docs/COMPONENTS.zh-CN.md)、[docs/PITFALLS.zh-CN.md](docs/PITFALLS.zh-CN.md)、[docs/REDLINES.zh-CN.md](docs/REDLINES.zh-CN.md)、[docs/TOOLS.zh-CN.md](docs/TOOLS.zh-CN.md) —— 每份文档都有中文版。
+
+
 * [`docs/COMPONENTS.md`](docs/COMPONENTS.md) — what is worth removing, real numbers
 * [`docs/REDLINES.md`](docs/REDLINES.md) — never-touch list (Secure Boot, VBS/HVCI, Defender, WinSxS)
 * [`docs/PITFALLS.md`](docs/PITFALLS.md) — every failure mode hit while building this, and the fix
