@@ -282,7 +282,7 @@ EFI="$( [ -f "$TREE/efi/microsoft/boot/efisys_noprompt.bin" ] && echo efi/micros
 # 不再需要 -allow-limited-size：拆分后所有成员都 < 4 GiB
 sed -i 's/ -allow-limited-size//' /dev/null 2>/dev/null || true
 ARGS=(-udf -iso-level 3 -J -joliet-long
-      -V "$VOLID" -A "winslim-toolkit" -o "$OUT_ISO")
+      -V "$VOLID" -A "slim11" -o "$OUT_ISO")
 [ -f "$TREE/$BIOS" ] && ARGS+=(-b "$BIOS" -no-emul-boot -boot-load-size 8 -boot-info-table)
 ARGS+=(-eltorito-alt-boot -e "$EFI" -no-emul-boot "$TREE")
 rm -f "$OUT_ISO"

@@ -1,4 +1,4 @@
-# winslim-toolkit
+# slim11
 
 > [!WARNING]
 > **These scripts are not Windows, and they are not tested the way Windows is tested.**
@@ -34,6 +34,12 @@
 
 **Rootless toolchain + scripts to slim Windows 11 images and verify the result.**
 Everything runs on Linux: no sudo, no Windows ADK, no closed-source tooling.
+
+```bash
+git clone git@github.com:dxy1151/slim11.git
+cd slim11 && ./bootstrap.sh core vm ocr
+```
+
 
 ```
 win11.iso ──► iso-extract ──► wim edit (delete payload) ──► optimize (LZX:100)

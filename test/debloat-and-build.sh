@@ -14,7 +14,7 @@ if ! mkdir "$LOCK" 2>/dev/null; then
 fi
 trap 'rmdir "$LOCK" 2>/dev/null' EXIT
 export WINSLIM_PREFIX="${WINSLIM_PREFIX:-/mnt/data4t/toolchain/root}"
-source /mnt/data4t/repos/winslim-toolkit/env.sh >/dev/null 2>&1
+source /mnt/data4t/repos/slim11/env.sh >/dev/null 2>&1
 cd "$(dirname "$0")/.."
 SRC=/mnt/data4t/火狐下载/Windows11_ChinaOnly_x64_zh-cn_26300_9457.iso
 # 解包树保留，不删除；便于后续对比与复用

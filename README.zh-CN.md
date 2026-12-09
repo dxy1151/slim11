@@ -1,4 +1,4 @@
-# winslim-toolkit
+# slim11
 
 > [!WARNING]
 > **这不是 Windows，也没有按 Windows 的标准做过测试。**
@@ -26,6 +26,12 @@
 
 **免 root 的 Windows 11 镜像精简工具栈** + 完整的验证流程。全程 Linux 侧操作，
 不需要 sudo、不需要 Windows ADK、不用闭源工具。
+
+```bash
+git clone git@github.com:dxy1151/slim11.git
+cd slim11 && ./bootstrap.sh core vm ocr
+```
+
 
 ```
 win11.iso ──► 解包 ──► 改 WIM（删载荷）──► 重压缩（LZX:100）
