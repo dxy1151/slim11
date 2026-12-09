@@ -150,3 +150,27 @@ PowerShell/Win32-OpenSSH zip + `install-sshd.ps1`.
 On a Chinese Windows, typed Latin text becomes pinyin candidates. Send
 `Ctrl+Space` (IME off) and probe with a throwaway token until it really appears —
 `vm/qmp.py` does exactly that.
+
+**Offline hive editing: missing `.LOG1/.LOG2` makes the whole extraction fail.**
+`wimlib-imagex extract WIM 1 --dest-dir=... 'a' 'b' 'c'` aborts with error 49 if
+*any* listed path is absent, and a pristine `install.wim` has no `config\SOFTWARE.LOG1`.
+The debloat step then found no hive, edited nothing, and still reported success -- the
+resulting ISO looked slimmed but behaved like stock Windows. Use `--nullglob`, verify
+the hives exist afterwards, and use `delete --force` for the log files.
+
+**genisoimage's `-udf` writes an incomplete UDF volume.**
+Measured on the produced image: sector 20 carries `BEA01` but there is no `NSR0x`
+descriptor, while Microsoft's own ISO has `BEA01` at 19 and `NSR02` at 20. A UDF that
+stops at BEA01 is not a usable volume; readers that fall back to ISO9660/Joliet (xorriso,
+`extract`) still see every file, so checksum verification passes while Windows Setup can
+stall reading the medium. Check with:
+
+    for off in 32768 34816; do dd if=x.iso bs=1 skip=$off count=6 2>/dev/null; done
+
+or build without `-udf` (plain ISO9660 level 3) and keep every WIM member under 4 GiB.
+
+**`vm/qmp.py` used to send `;` instead of `:`.**
+QEMU qcodes have no entry for punctuation. `type("D:\\sources")` silently produced
+`D;\sources`, so every path typed into the guest was wrong and shell diagnostics were
+misleading. `scancodes()` now composes Shift+<key> for `: ; " ' @ # $ % ^ & * ( ) _ + =
+{ } [ ] | \ / ? . , < > ~ ` backtick.

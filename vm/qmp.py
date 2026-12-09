@@ -60,7 +60,35 @@ CHORDS = {
 }
 
 
+# QEMU qcodes have no entry for ':' etc. -- they are Shift+<key>. Without this
+# map `type("D:\\x")` silently sends 'D;\x' and every path is wrong.
+COMPOSE = {
+    ':': ('shift', 'semicolon'), ';': (None, 'semicolon'),
+    '"': ('shift', 'apostrophe'), "'": (None, 'apostrophe'),
+    '@': ('shift', '2'), '!': ('shift', '1'), '#': ('shift', '3'),
+    '$': ('shift', '4'), '%': ('shift', '5'), '^': ('shift', '6'),
+    '&': ('shift', '7'), '*': ('shift', '8'), '(': ('shift', '9'),
+    ')': ('shift', '0'), '_': ('shift', 'minus'), '-': (None, 'minus'),
+    '+': ('shift', 'equal'), '=': (None, 'equal'),
+    '{': ('shift', 'bracket_left'), '}': ('shift', 'bracket_right'),
+    '[': (None, 'bracket_left'), ']': (None, 'bracket_right'),
+    '|': ('shift', 'backslash'), '\\': (None, 'backslash'),
+    '/': (None, 'slash'), '?': ('shift', 'slash'),
+    '.': (None, 'dot'), ',': (None, 'comma'),
+    '<': ('shift', 'comma'), '>': ('shift', 'dot'),
+    '~': ('shift', 'grave_accent'), '`': (None, 'grave_accent'),
+    ' ': (None, 'spc'), '\t': (None, 'tab'), '\n': (None, 'ret'),
+}
+
+
 def scancodes(ch):
+    if ch in COMPOSE:
+        mod, code = COMPOSE[ch]
+        out = []
+        if mod:
+            out.append({'type': 'qcode', 'data': mod})
+        out.append({'type': 'qcode', 'data': code})
+        return out
     if ch in SPECIAL:
         out = []
         for mod, code in SPECIAL[ch]:

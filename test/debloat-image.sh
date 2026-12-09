@@ -50,11 +50,14 @@ WORK="$TREE/../debloat-work"
 rm -rf "$WORK"; mkdir -p "$WORK/hive"
 
 log "1/4 extracting registry hives from the image"
-wimlib-imagex extract "$WIM" 1 --dest-dir="$WORK/hive" \
+wimlib-imagex extract "$WIM" 1 --nullglob --dest-dir="$WORK/hive" \
   '/Windows/System32/config/SOFTWARE' '/Windows/System32/config/SYSTEM' \
   '/Windows/System32/config/SOFTWARE.LOG1' '/Windows/System32/config/SOFTWARE.LOG2' \
   '/Windows/System32/config/SYSTEM.LOG1' '/Windows/System32/config/SYSTEM.LOG2' \
-  >/dev/null 2>&1 || true
+  >/dev/null 2>&1
+for h in SOFTWARE SYSTEM; do
+  [ -f "$WORK/hive/$h" ] || die "hive extraction failed: $WORK/hive/$h missing (wimlib error above)"
+done
 
 log "2/4 editing hives (Appx provisioning + Edge registration)"
 PATTERNS="$(printf '%s\n' "${APPX_PATTERNS[@]}")" KEEP_EDGE="$KEEP_EDGE" python3 - "$WORK/hive" <<'PY'
@@ -109,9 +112,26 @@ if not keep_edge:
         'WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Microsoft Edge',
         'WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Microsoft Edge Update',
         'Microsoft\\Windows\\CurrentVersion\\App Paths\\msedge.exe',
+        'Clients\\StartMenuInternet\\Microsoft Edge',
+        'Clients\\StartMenuInternet\\MSEdge',
     ]
     for k in edge_keys:
         if delete_path(soft, k):
+            report['edge_keys'] += 1
+
+    # Classes 下所有 MicrosoftEdge* 子键（协议处理器等）
+    for name in child_names(soft, 'Classes'):
+        if name.lower().startswith('microsoftedge'):
+            if delete_path(soft, f'Classes\\{name}'):
+                report['edge_keys'] += 1
+
+    # RegisteredApplications 里只移除 Edge 的值，保留其他应用
+    ok, node = find(soft, 'RegisteredApplications')
+    if node is not None:
+        vals = soft.node_values(node)
+        keep = [v for v in vals if not soft.value_key(v).lower().startswith('microsoft edge')]
+        if len(keep) != len(vals):
+            soft.node_set_values(node, keep)
             report['edge_keys'] += 1
 soft_out = os.path.join(hive_dir, 'SOFTWARE.new')
 soft.commit(soft_out)
@@ -137,7 +157,7 @@ for f in SOFTWARE SYSTEM; do
   printf 'add "%s" "/Windows/System32/config/%s"\n' "$WORK/hive/$f" "$f" >> "$CMDS"
 done
 for f in SOFTWARE.LOG1 SOFTWARE.LOG2 SYSTEM.LOG1 SYSTEM.LOG2; do
-  printf 'delete "/Windows/System32/config/%s"\n' "$f" >> "$CMDS"
+  printf 'delete --force "/Windows/System32/config/%s"\n' "$f" >> "$CMDS"
 done
 if [ "$KEEP_PAYLOADS" = "0" ]; then
   for pat in "${APPX_PATTERNS[@]}"; do
@@ -153,8 +173,18 @@ if [ "$KEEP_PAYLOADS" = "0" ]; then
   done
 fi
 if [ "$KEEP_EDGE" = "0" ]; then
+  wimlib-imagex dir "$WIM" 1 --path='/Windows/System32/Tasks' 2>/dev/null \
+    | awk -F/ 'NF==5 && tolower($0) ~ /edge/ { print $0 }' \
+    | while IFS= read -r path; do printf 'delete --force "%s"\n' "$path" >> "$CMDS"; done
   for rel in 'Program Files (x86)/Microsoft/Edge' 'Program Files (x86)/Microsoft/EdgeCore' \
-             'Program Files (x86)/Microsoft/EdgeUpdate'; do
+             'Program Files (x86)/Microsoft/EdgeUpdate' \
+             'ProgramData/Microsoft/EdgeUpdate' 'ProgramData/Microsoft/Edge' \
+             'Windows/SystemApps/Microsoft.MicrosoftEdgeDevToolsClient_8wekyb3d8bbwe' \
+             'Windows/System32/MicrosoftEdgeCP.exe' 'Windows/System32/MicrosoftEdgeSH.exe' \
+             'Windows/System32/MicrosoftEdgeBCHost.exe' 'Windows/System32/MicrosoftEdgeDevTools.exe' \
+             'Windows/System32/EdgeManager.dll' 'Windows/System32/EdgeResetPlugin.dll' \
+             'Windows/System32/EdgeContent.dll' 'Windows/System32/edgeIso.dll' \
+             'ProgramData/Microsoft/Windows/Start Menu/Programs/Microsoft Edge.lnk'; do
     printf 'delete --force --recursive "/%s"\n' "$rel" >> "$CMDS"
   done
 fi
