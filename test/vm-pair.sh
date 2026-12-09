@@ -38,7 +38,7 @@ source "$ROOT/lib/common.sh"
 
 ISO_A=""; ISO_B=""; CPUS=4; MEM=6144; DISKSIZE="64G"
 WORKDIR="/mnt/data4t/winslim-vm"; VNC_BASE=5901; USE_TPM=1
-GPU_A=""; GPU_B=""; AGENT_A=""; AGENT_B=""
+GPU_A=""; GPU_B=""; AGENT_A=""; AGENT_B=""; OFFLINE="${WINSLIM_OFFLINE:-0}"; MDISK_A="${WINSLIM_MDISK_A:-}"; MDISK_B="${WINSLIM_MDISK_B:-}"
 
 while (($#)); do
   case "$1" in
@@ -100,8 +100,8 @@ OVMF_VARS_SRC="${WINSLIM_OVMF:-$ROOT/tools/usr/share/OVMF}/OVMF_VARS_4M.ms.fd"
 [ -f "$OVMF_CODE" ] || die "OVMF not found at $OVMF_CODE (run ./bootstrap.sh vm)"
 [ -f "$OVMF_VARS_SRC" ] || die "OVMF vars not found at $OVMF_VARS_SRC"
 
-start_one() {  # name iso cpulist vncport gpu agent
-  local name="$1" iso="$2" cpus="$3" vnc="$4" gpu="$5" agent="${6:-}"
+start_one() {  # name iso cpulist vncport gpu agent mdisk
+  local name="$1" iso="$2" cpus="$3" vnc="$4" gpu="$5" agent="${6:-}" mdisk="${7:-}"
   local qcow="$WORKDIR/disk-$name.qcow2"
   local vars="$WORKDIR/vars-$name.fd"
   local qmp="$WORKDIR/qmp-$name.sock"
@@ -124,6 +124,20 @@ start_one() {  # name iso cpulist vncport gpu agent
   fi
 
   rm -f "$qmp"
+  local net_args=()
+  if [ "$OFFLINE" = "1" ]; then
+    # 必须显式 -nic none：不给网络参数时 QEMU 会自动补一张默认 e1000e
+    net_args=(-nic none)
+  else
+    net_args=(-netdev user,id=n0 -device e1000e,netdev=n0,romfile=)
+  fi
+
+  local mdisk_args=()
+  if [ -n "$mdisk" ]; then
+    mdisk_args=(-drive file="$mdisk",if=none,id=md0,format=raw
+                -device ide-hd,bus=ide.1,drive=md0)
+  fi
+
   local agent_args=()
   if [ -n "$agent" ]; then
     agent_args=(-drive file="$agent",media=cdrom,if=none,id=cd1,readonly=on
@@ -151,7 +165,8 @@ start_one() {  # name iso cpulist vncport gpu agent
     -drive file="$iso",media=cdrom,if=none,id=cd0,readonly=on \
     -device ide-cd,bus=ide.2,drive=cd0 \
     "${agent_args[@]}" \
-    -netdev user,id=n0 -device e1000e,netdev=n0,romfile= \
+    "${mdisk_args[@]}" \
+    "${net_args[@]}" \
     "${gpu_args[@]}" \
     -display "vnc=127.0.0.1:$vnc" \
     -qmp unix:"$qmp",server=on,wait=off \
@@ -180,9 +195,9 @@ PYQMP
   ) >/dev/null 2>&1 &
 }
 
-start_one A "$ISO_A" "$A_CPUS" "$VNC_BASE" "$GPU_A" "$AGENT_A"
+start_one A "$ISO_A" "$A_CPUS" "$VNC_BASE" "$GPU_A" "$AGENT_A" "$MDISK_A"
 sleep 2
-start_one B "$ISO_B" "$B_CPUS" "$((VNC_BASE+1))" "$GPU_B" "$AGENT_B"
+start_one B "$ISO_B" "$B_CPUS" "$((VNC_BASE+1))" "$GPU_B" "$AGENT_B" "$MDISK_B"
 
 sleep 3
 echo

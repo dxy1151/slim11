@@ -137,5 +137,11 @@ source ./env.sh
 
 ## 许可证
 
-MIT，见 [`LICENSE`](LICENSE)。第三方工具各自保留原许可证，见
-[`docs/TOOLS.md`](docs/TOOLS.md)。
+**CC BY-NC 4.0**，见 [`LICENSE`](LICENSE)：
+
+* **署名** —— 必须标明本项目来源，并在副本中保留许可声明
+* **禁止商用** —— 不得用于商业目的
+* **无传染性** —— 衍生作品不强制使用相同许可
+
+第三方工具各自保留原许可证，见 [`docs/TOOLS.md`](docs/TOOLS.md)。
+本仓库不授权也不分发任何 Windows 代码。

@@ -150,7 +150,13 @@ Anyone promising 3 GB has deleted WinSxS or shell components, which
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE). Third-party tools keep their own licenses
-([`docs/TOOLS.md`](docs/TOOLS.md)).
+**CC BY-NC 4.0** — see [`LICENSE`](LICENSE):
+
+* **Attribution** — credit the project and keep the license notice in copies.
+* **NonCommercial** — no commercial use.
+* **No copyleft** — derivative works are not forced to use the same license.
+
+Third-party tools keep their own licenses ([`docs/TOOLS.md`](docs/TOOLS.md)).
+No Windows code is licensed or distributed here.
 
 Chinese README: [`README.zh-CN.md`](README.zh-CN.md).
