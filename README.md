@@ -150,11 +150,11 @@ Anyone promising 3 GB has deleted WinSxS or shell components, which
 
 ## License
 
-**CC BY-NC 4.0** — see [`LICENSE`](LICENSE):
+**GNU GPL v3.0** — see [`LICENSE`](LICENSE):
 
-* **Attribution** — credit the project and keep the license notice in copies.
-* **NonCommercial** — no commercial use.
-* **No copyleft** — derivative works are not forced to use the same license.
+* **Copyleft** — derivative works must also be GPLv3 and must ship source.
+* **Commercial use allowed** (unlike the earlier CC BY-NC draft).
+* **No warranty** — the scripts come as-is; you keep your own recovery media.
 
 Third-party tools keep their own licenses ([`docs/TOOLS.md`](docs/TOOLS.md)).
 No Windows code is licensed or distributed here.
