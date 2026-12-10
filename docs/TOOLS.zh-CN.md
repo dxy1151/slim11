@@ -10,7 +10,7 @@
 
 | 工具 | Debian 软件包 | 许可证 | 用途 |
 |---|---|---|---|
-| `wimlib-imagex` | `wimtools` | LGPL-3.0+ / MIT (mixed) | mount, apply, capture, split, info, export |
+| `wimlib-imagex` | `wimtools` | GPL-3.0+（库部分可按 LGPL-3.0+ 使用） | mount, apply, capture, split, info, export |
 | `genisoimage` | `genisoimage` | GPL-2.0 | 构建**带 UDF** 的可启动 ISO（在 Debian 上唯一能做到的工具） |
 | `xorriso` | `xorriso` | GPL-3.0 | 检查 ISO、提取目录树、校验 |
 | `isoinfo` | `genisoimage` | GPL-2.0 | volume id / El Torito / Joliet 检查 |
@@ -56,6 +56,37 @@ sudo apt install wimtools genisoimage xorriso p7zip-full mtools libhivex-bin \
 
 之后 `./bootstrap.sh check` 仍可用于生成版本报告（它会同时查找
 `./tools` 和 `$PATH`）。
+
+## 许可证副本 / 第三方声明
+
+每个包都是以 `.deb` 形式拉取、用 `dpkg-deb -x` 解包的，所以它的
+`/usr/share/doc/<包名>/copyright` 会自动落到 `./tools/usr/share/doc/` 下 ——
+许可证原文本来就在。
+
+`bootstrap.sh` 还会把它们扁平复制到 **`./tools/LICENSES/`**：
+
+```
+tools/LICENSES/
+├── README.txt              包名 -> 许可证对照表 + GPL 源码获取说明
+├── wimtools.copyright
+├── genisoimage.copyright
+├── xorriso.copyright
+├── mtools.copyright
+├── libhivex-bin.copyright
+├── python3-hivex.copyright
+├── p7zip-full.copyright
+└── ...
+```
+
+实际含义：
+
+* **本机使用工具链** —— 不用做任何事。跑的是 Ubuntu 未修改的二进制，发行版已经带了声明。
+* **把 `./tools` 拷到别的机器** —— 连同 `./tools/LICENSES/` 一起拷。
+* **发布包含 `./tools` 的压缩包** —— 包里要保留 `./tools/LICENSES/`。
+  GPL-2.0/3.0 的包（genisoimage、xorriso、mtools、QEMU、chntpw）还要求提供源码获取途径：
+  指向对应 Ubuntu 归档或 `apt-get source <包名>`；该目录的 README.txt 记了措辞和涉及的包。
+* **本仓库本身** —— 不发布任何二进制，所以除了上面的工具清单表之外不携带第三方许可证原文。
+  本仓库自己的代码是 GPLv3（`LICENSE`）。
 
 ## 刻意避免
 

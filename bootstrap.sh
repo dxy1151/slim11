@@ -167,6 +167,50 @@ verify() {
   return $rc
 }
 
+
+# Copy the Debian copyright file of every unpacked package into ./tools/LICENSES
+# so the license texts travel with the toolchain if you copy ./tools elsewhere.
+# Required when redistributing the unpacked binaries: GPL/LGPL packages must ship
+# their license text, and GPL also requires you to offer the corresponding source
+# (the Ubuntu archive below is that offer as long as you point at the exact version).
+collect_licenses() {
+  local dest="$PREFIX/LICENSES"
+  local n=0
+  mkdir -p "$dest"
+  for cop in "$PREFIX"/usr/share/doc/*/copyright; do
+    [ -f "$cop" ] || continue
+    local pkg; pkg="$(basename "$(dirname "$cop")")"
+    cp -f "$cop" "$dest/${pkg}.copyright" && n=$((n + 1))
+  done
+  {
+    echo "Third-party license texts for the unpacked toolchain"
+    echo "===================================================="
+    echo
+    echo "These files are verbatim /usr/share/doc/<package>/copyright files from the"
+    echo "Ubuntu/Debian packages that bootstrap.sh unpacked into ./tools."
+    echo "Collected: $(date -u '+%Y-%m-%d %H:%M UTC')"
+    echo
+    echo "Each package keeps its upstream license; slim11 does not re-license them."
+    echo "Packages and their licenses:"
+    local cop2 pkg2 lic2
+    for cop2 in "$dest"/*.copyright; do
+      [ -f "$cop2" ] || continue
+      pkg2="$(basename "$cop2" .copyright)"
+      lic2="$(awk '/^License:/{print $2; exit}' "$cop2" 2>/dev/null)"
+      printf '  %-24s %s\n' "$pkg2" "${lic2:-see file}"
+    done
+    echo
+    echo "GPL/LGPL source code:"
+    echo "  The binaries come from the Ubuntu archive; for the exact source of each"
+    echo "  package use 'apt-get source <package>' on a matching Ubuntu release, or"
+    echo "  the upstream URL recorded in each copyright file."
+    echo
+    echo "If you redistribute a bundle that contains ./tools, keep this LICENSES"
+    echo "directory next to it."
+  } > "$dest/README.txt"
+  ok "license texts collected: $n file(s) -> tools/LICENSES"
+}
+
 main() {
   if [ "${1:-}" = "--show" ]; then gpl_show "${2:-}"; exit 0; fi
   if [ "$#" -eq 0 ]; then
@@ -193,6 +237,7 @@ main() {
     check) verify; exit $? ;;
     *) die "unknown target '$what' (try: all|core|vm|ocr|installer|check)" ;;
   esac
+  collect_licenses || true
   verify || true
   echo
   log "done. next:  source ./env.sh   then use ./bin/*.sh"

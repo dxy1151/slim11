@@ -10,7 +10,7 @@ keeps its own license; this repo does not re-license them.
 
 | Tool | Debian package | License | Used for |
 |---|---|---|---|
-| `wimlib-imagex` | `wimtools` | LGPL-3.0+ / MIT (mixed) | mount, apply, capture, split, info, export |
+| `wimlib-imagex` | `wimtools` | GPL-3.0+ (library portion may be used as LGPL-3.0+) | mount, apply, capture, split, info, export |
 | `genisoimage` | `genisoimage` | GPL-2.0 | build bootable ISO **with UDF** (only tool that can, on Debian) |
 | `xorriso` | `xorriso` | GPL-3.0 | inspect ISOs, extract trees, verify |
 | `isoinfo` | `genisoimage` | GPL-2.0 | volume id / El Torito / Joliet checks |
@@ -56,6 +56,40 @@ sudo apt install wimtools genisoimage xorriso p7zip-full mtools libhivex-bin \
 
 Then `./bootstrap.sh check` still works for a version report (it looks in both
 `./tools` and `$PATH`).
+
+## License copies / third-party notices
+
+Every package is fetched as a `.deb` and unpacked with `dpkg-deb -x`, so its
+`/usr/share/doc/<package>/copyright` file lands in `./tools/usr/share/doc/`
+automatically — the license texts are already there.
+
+`bootstrap.sh` additionally flattens them into **`./tools/LICENSES/`**:
+
+```
+tools/LICENSES/
+├── README.txt              package -> license table + GPL source offer
+├── wimtools.copyright
+├── genisoimage.copyright
+├── xorriso.copyright
+├── mtools.copyright
+├── libhivex-bin.copyright
+├── python3-hivex.copyright
+├── p7zip-full.copyright
+└── ...
+```
+
+What this means in practice:
+
+* **Using the toolchain locally** — nothing to do. You are running unmodified
+  Ubuntu binaries; the distro already ships the notices.
+* **Copying `./tools` to another machine** — copy `./tools/LICENSES/` with it.
+* **Publishing a bundle that contains `./tools`** — keep `./tools/LICENSES/`
+  in the bundle. GPL-2.0/3.0 packages (genisoimage, xorriso, mtools, QEMU,
+  chntpw) additionally require a source offer: point readers at the matching
+  Ubuntu archive or `apt-get source <package>`; the README.txt in that folder
+  records the wording and the packages involved.
+* **This repository** — ships no binaries, so it carries no third-party license
+  text beyond the tool table above. Its own code is GPLv3 (`LICENSE`).
 
 ## Deliberately avoided
 
