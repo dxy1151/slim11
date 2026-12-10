@@ -13,8 +13,8 @@
 #
 # sources.txt format (one per line, `#` comments allowed):
 #   name | /path/to/source.iso
-#   CN-PRO-TEGONG | /mnt/data4t/Win11Build/iso/Windows11_ChinaOnly_professional_x64_zh-cn_26300_9457.iso
-#   EN-MULTI      | /mnt/data4t/火狐下载/win11-en-us.iso
+#   CN-PRO-TEGONG | path/to/Windows11_ChinaOnly_professional_x64.iso
+#   EN-MULTI      | path/to/Windows11_Client_x64_en-us.iso
 #
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"

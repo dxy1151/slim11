@@ -43,9 +43,10 @@ docs/                 INSTALL.md、COMPONENTS.md、PITFALLS.md、REDLINES.md、T
 vm/qmp.py             QMP 辅助：截图、OCR、键盘输入、组合键
 ```
 
-产物放在仓库外面（本机是 `/mnt/data4t/`）：`iso-out/` 构建产物、
-`winslim-artifacts/trees/<变体>/` 解包树、`mediadisk.img` FAT 介质、
-`build/enpro/` EN-Pro 精简 WIM 分卷。
+产物放在仓库外面。作者的机器上放在数据分区（最早是 `/mnt/data4t/`，后来整体移到
+`win11pro_en` 这个 NTFS 卷）；在你的机器上任意可写路径都可以 —— 脚本都接受显式参数。
+常见布局：`iso-out/` 构建产物、`winslim-artifacts/trees/<变体>/` 解包树、
+`mediadisk.img` FAT 介质、`build/<标签>/` 分卷 WIM。
 
 ## 常用命令
 

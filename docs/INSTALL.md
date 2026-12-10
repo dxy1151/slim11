@@ -9,6 +9,12 @@ Read the warning block in the [README](../README.md) first: no full validation, 
 a second computer and a second USB stick, unplug disks you do not need, back up
 important data.
 
+Host and target requirements, and the full list of example values you must replace
+(device names, volume labels, VNC display numbers, drive letters), are in
+[ENVIRONMENTS.md](ENVIRONMENTS.md). In short: build on Linux, install on UEFI
+Windows hardware, and never trust a `/dev/nvmeXn1` name from a previous boot —
+confirm the target by label or PARTUUID first.
+
 ---
 
 ## Method 1 — VM with the real disk attached (recommended)
@@ -50,7 +56,7 @@ qemu-system-x86_64 -name install -accel kvm -machine q35 -cpu host -smp 4 -m 614
   -drive file=media.img,format=raw,if=none,id=d1,cache=none   -device ide-hd,bus=ide.1,drive=d1 \
   -drive file=win11.iso,media=cdrom,if=none,id=cd0,readonly=on -device ide-cd,bus=ide.2,drive=cd0 \
   -netdev user,id=n0 -device e1000e,netdev=n0,romfile= \
-  -vga std -display vnc=127.0.0.1:5972 \
+  -vga std -display vnc=127.0.0.1:5972 \   # display number; real port = 5900+5972
   -qmp unix:qmp.sock,server=on,wait=off -boot order=d,menu=on
 ```
 

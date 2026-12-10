@@ -55,8 +55,9 @@ Full step-by-step detail is in [`docs/INSTALL.md`](docs/INSTALL.md). In short:
 
 1. **VM with the real disk attached (recommended for a fresh machine).** Boot a
    Windows 11 ISO in QEMU/WinPE, pass the target disk through as a raw block device
-   (`-drive file=/dev/nvme0n1,format=raw`), then `diskpart` → `DISM /Apply-Image` →
-   `bcdboot`. You get the native WinPE tools (`diskpart`, `dism`, `bcdboot`) without
+   (`-drive file=/dev/nvme0n1,format=raw` — that is an example: substitute your own
+   disk and confirm it by label/UUID, device names can swap between boots), then
+   `diskpart` → `DISM /Apply-Image` → `bcdboot`. You get the native WinPE tools (`diskpart`, `dism`, `bcdboot`) without
    touching a USB stick, and the whole thing is testable before you commit.
 2. **USB media (FAT32, split WIM).** Build a folder tree whose `sources/` holds
    `install.swm` + `install2.swm` (each under 4 GiB so FAT32 accepts them) and copy
@@ -173,9 +174,10 @@ source ./env.sh
 
 ## Docs
 
-> 中文文档：[README.zh-CN.md](README.zh-CN.md)、[AGENTS.zh-CN.md](AGENTS.zh-CN.md)、[docs/INSTALL.zh-CN.md](docs/INSTALL.zh-CN.md)、[docs/COMPONENTS.zh-CN.md](docs/COMPONENTS.zh-CN.md)、[docs/PITFALLS.zh-CN.md](docs/PITFALLS.zh-CN.md)、[docs/REDLINES.zh-CN.md](docs/REDLINES.zh-CN.md)、[docs/TOOLS.zh-CN.md](docs/TOOLS.zh-CN.md) —— 每份文档都有中文版。
+> 中文文档：[README.zh-CN.md](README.zh-CN.md)、[AGENTS.zh-CN.md](AGENTS.zh-CN.md)、[docs/INSTALL.zh-CN.md](docs/INSTALL.zh-CN.md)、[docs/ENVIRONMENTS.zh-CN.md](docs/ENVIRONMENTS.zh-CN.md)、[docs/COMPONENTS.zh-CN.md](docs/COMPONENTS.zh-CN.md)、[docs/PITFALLS.zh-CN.md](docs/PITFALLS.zh-CN.md)、[docs/REDLINES.zh-CN.md](docs/REDLINES.zh-CN.md)、[docs/TOOLS.zh-CN.md](docs/TOOLS.zh-CN.md) —— 每份文档都有中文版。
 
 
+* [`docs/ENVIRONMENTS.md`](docs/ENVIRONMENTS.md) — host/target requirements and which example values to replace
 * [`docs/COMPONENTS.md`](docs/COMPONENTS.md) — what is worth removing, real numbers
 * [`docs/REDLINES.md`](docs/REDLINES.md) — never-touch list (Secure Boot, VBS/HVCI, Defender, WinSxS)
 * [`docs/PITFALLS.md`](docs/PITFALLS.md) — every failure mode hit while building this, and the fix

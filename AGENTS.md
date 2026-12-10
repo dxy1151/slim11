@@ -44,9 +44,11 @@ docs/                 INSTALL.md, COMPONENTS.md, PITFALLS.md, REDLINES.md, TOOLS
 vm/qmp.py             QMP helper: screenshot, OCR, keyboard typing, key combos
 ```
 
-Artifacts live outside the repo (on this machine: `/mnt/data4t/`): `iso-out/` builds,
-`winslim-artifacts/trees/<variant>/` extracted trees, `mediadisk.img` FAT media,
-`build/enpro/` the EN-Pro slim WIM parts.
+Artifacts live outside the repo. On the author's machine they sit on a data
+partition (originally `/mnt/data4t/`, later moved onto the `win11pro_en` NTFS
+volume); on yours, any writable path works — the scripts take explicit arguments.
+Typical layout: `iso-out/` builds, `winslim-artifacts/trees/<variant>/` extracted
+trees, `mediadisk.img` FAT media, `build/<label>/` split WIM parts.
 
 ## Commands that matter
 

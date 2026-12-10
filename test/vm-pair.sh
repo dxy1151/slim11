@@ -15,7 +15,7 @@
 #   --cpus 4               vCPUs per VM (must be <= half the E-core count)
 #   --mem 6144             RAM per VM in MiB
 #   --disk-size 64G        qcow2 size
-#   --workdir DIR          default /mnt/data4t/winslim-vm
+#   --workdir DIR          default ./out/vm
 #   --vnc-base 5901        VNC display base port (A=base, B=base+1)
 #   --tpm 0|1              TPM 2.0 emulation (Windows 11 needs 1), default 1
 #   --gpu-a ID / --gpu-b ID  optional VFIO passthrough, e.g. 0000:06:00.0
@@ -38,7 +38,7 @@ source "$ROOT/lib/common.sh"
 
 gpl_init "$@"   # --show w|c，裸跑时打印 GNU 风格提示
 ISO_A=""; ISO_B=""; CPUS=4; MEM=6144; DISKSIZE="64G"
-WORKDIR="/mnt/data4t/winslim-vm"; VNC_BASE=5901; USE_TPM=1
+WORKDIR="${WINSLIM_VM_WORKDIR:-$PWD/out/vm}"; VNC_BASE=5901; USE_TPM=1
 GPU_A=""; GPU_B=""; AGENT_A=""; AGENT_B=""; OFFLINE="${WINSLIM_OFFLINE:-0}"; MDISK_A="${WINSLIM_MDISK_A:-}"; MDISK_B="${WINSLIM_MDISK_B:-}"
 
 while (($#)); do

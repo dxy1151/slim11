@@ -7,7 +7,7 @@
 # Usage:
 #   ./test/hash-all.sh [--out FILE] <dir-or-iso>...
 #
-#   ./test/hash-all.sh /mnt/data4t/火狐下载 /mnt/data4t/winslim-out
+#   ./test/hash-all.sh path/to/isos ./out
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"

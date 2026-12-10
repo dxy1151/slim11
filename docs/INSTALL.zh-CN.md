@@ -7,6 +7,11 @@
 先读 [README](../README.zh-CN.md) 顶部的警告：本工具栈没有按 Windows 的标准做过测试，
 请备好第二台电脑和第二个 U 盘，拔掉不必要的磁盘，先备份重要数据。
 
+构建机与目标机的环境要求，以及所有需要替换的示例值（设备名、卷标、VNC 显示编号、
+盘符）都在 [ENVIRONMENTS.zh-CN.md](ENVIRONMENTS.zh-CN.md)。一句话：在 Linux 上构建，
+装到 UEFI 的 Windows 机器上；**绝不要**沿用上次开机的 `/dev/nvmeXn1` 名字 ——
+先用卷标或 PARTUUID 确认目标。
+
 ---
 
 ## 方式一 —— 虚拟机挂载真实磁盘（推荐）
@@ -46,7 +51,7 @@ qemu-system-x86_64 -name install -accel kvm -machine q35 -cpu host -smp 4 -m 614
   -drive file=media.img,format=raw,if=none,id=d1,cache=none   -device ide-hd,bus=ide.1,drive=d1 \
   -drive file=win11.iso,media=cdrom,if=none,id=cd0,readonly=on -device ide-cd,bus=ide.2,drive=cd0 \
   -netdev user,id=n0 -device e1000e,netdev=n0,romfile= \
-  -vga std -display vnc=127.0.0.1:5972 \
+  -vga std -display vnc=127.0.0.1:5972 \   # 这是显示编号；实际端口 = 5900+5972
   -qmp unix:qmp.sock,server=on,wait=off -boot order=d,menu=on
 ```
 

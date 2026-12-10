@@ -14,11 +14,11 @@
 # Usage:
 #   ./test/build-variant.sh <source.iso> <outdir> [--edition NAME=INDEX]...
 #
-#   ./test/build-variant.sh win11-en.iso /mnt/data4t/winslim-out \
+#   ./test/build-variant.sh win11-en.iso ./out \
 #       --edition EN-HOME=1 --edition EN-PRO=6
 #
 #   # without --edition it lists the indexes and exits
-#   ./test/build-variant.sh win11-en.iso /mnt/data4t/winslim-out
+#   ./test/build-variant.sh win11-en.iso ./out
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"

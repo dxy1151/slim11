@@ -46,7 +46,8 @@ win11.iso ──► 解包 ──► 改 WIM（删载荷）──► 重压缩�
 完整步骤见 [`docs/INSTALL.md`](docs/INSTALL.md)。简要说：
 
 1. **虚拟机挂载真实磁盘（新机器推荐）。** 用 QEMU 启动 Windows 11 ISO 进 WinPE，
-   把目标磁盘以 raw 块设备方式挂进去（`-drive file=/dev/nvme0n1,format=raw`），
+   把目标磁盘以 raw 块设备方式挂进去（`-drive file=/dev/nvme0n1,format=raw` 只是示例：
+   替换成你自己的磁盘，并用卷标/UUID 确认 —— 设备名会在重启后互换），
    然后 `diskpart` → `DISM /Apply-Image` → `bcdboot`。好处是直接用 WinPE 原生的
    `diskpart` / `dism` / `bcdboot`，不用做 U 盘，且在真正提交前可以先验证。
 2. **U 盘介质（FAT32 + 分卷 WIM）。** 把解包目录树的 `sources/` 做成
@@ -156,9 +157,10 @@ source ./env.sh
 
 ## 文档
 
-> English: [README.md](README.md)、[AGENTS.md](AGENTS.md)、[docs/INSTALL.md](docs/INSTALL.md)、[docs/COMPONENTS.md](docs/COMPONENTS.md)、[docs/PITFALLS.md](docs/PITFALLS.md)、[docs/REDLINES.md](docs/REDLINES.md)、[docs/TOOLS.md](docs/TOOLS.md)。
+> English: [README.md](README.md)、[AGENTS.md](AGENTS.md)、[docs/INSTALL.md](docs/INSTALL.md)、[docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md)、[docs/COMPONENTS.md](docs/COMPONENTS.md)、[docs/PITFALLS.md](docs/PITFALLS.md)、[docs/REDLINES.md](docs/REDLINES.md)、[docs/TOOLS.md](docs/TOOLS.md)。
 
 
+* [`docs/ENVIRONMENTS.zh-CN.md`](docs/ENVIRONMENTS.zh-CN.md) — 构建机/目标机要求，以及哪些示例值要替换
 * [`docs/COMPONENTS.md`](docs/COMPONENTS.md) — 什么能删、什么是坑、真实数字
 * [`docs/REDLINES.md`](docs/REDLINES.md) — 绝对不能动的清单（Secure Boot / VBS / HVCI / Defender / WinSxS）
 * [`docs/PITFALLS.md`](docs/PITFALLS.md) — 我们踩过的每个坑和修法
